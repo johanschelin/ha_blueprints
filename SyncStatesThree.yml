@@ -1,4 +1,4 @@
-# 
+#
 # Home Assistant Automation Blueprint
 #
 # Synchronize on/off states on three devices
@@ -9,7 +9,8 @@
 
 blueprint:
   name: Synchronize Three States
-  description: Bind three entities together to act in unison (selected entites must
+  description:
+    Bind three entities together to act in unison (selected entites must
     all support the same state values) - In this version restricted to on/off
   domain: automation
   input:
@@ -32,29 +33,35 @@ blueprint:
 mode: restart
 max_exceeded: silent
 variables:
-  switch_1: !input 'switch_1'
-  switch_2: !input 'switch_2'
-  switch_3: !input 'switch_3'
+  switch_1: !input "switch_1"
+  switch_2: !input "switch_2"
+  switch_3: !input "switch_3"
 trigger:
-- platform: state
-  entity_id: 
-    - !input 'switch_1'
-    - !input 'switch_2'
-    - !input 'switch_3'
-  from:
-    - 'on'
-    - 'off'
+  - platform: state
+    entity_id:
+      - !input "switch_1"
+      - !input "switch_2"
+      - !input "switch_3"
+    from:
+      - "on"
+      - "off"
 condition:
-- condition: template
-  value_template: '{{ states(switch_1) != ''unavailable'' }}'
-- condition: template
-  value_template: '{{ states(switch_2) != ''unavailable'' }}'
-- condition: template
-  value_template: '{{ states(switch_3) != ''unavailable'' }}'
+  - condition: template
+    value_template: "{{ states(switch_1) != 'unavailable' }}"
+  - condition: template
+    value_template: "{{ states(switch_2) != 'unavailable' }}"
+  - condition: template
+    value_template: "{{ states(switch_3) != 'unavailable' }}"
+  - condition: template
+    value_template: "{{ states(switch_1) != 'unknown' }}"
+  - condition: template
+    value_template: "{{ states(switch_2) != 'unknown' }}"
+  - condition: template
+    value_template: "{{ states(switch_3) != 'unknown' }}"
 action:
-- service: homeassistant.turn_{{ trigger.to_state.state }}
-  data:
-    entity_id: '{% if trigger.from_state.entity_id == switch_1 %} {{ switch_2 }} {% elif trigger.from_state.entity_id == switch_2 %} {{ switch_1 }} {% else %} {{ switch_1 }} {% endif %}'
-- service: homeassistant.turn_{{ trigger.to_state.state }}
-  data:
-    entity_id: '{% if trigger.from_state.entity_id == switch_1 %} {{ switch_3 }} {% elif trigger.from_state.entity_id == switch_2 %} {{ switch_3 }} {% else %} {{ switch_2 }} {% endif %}'
+  - service: homeassistant.turn_{{ trigger.to_state.state }}
+    data:
+      entity_id: "{% if trigger.from_state.entity_id == switch_1 %} {{ switch_2 }} {% elif trigger.from_state.entity_id == switch_2 %} {{ switch_1 }} {% else %} {{ switch_1 }} {% endif %}"
+  - service: homeassistant.turn_{{ trigger.to_state.state }}
+    data:
+      entity_id: "{% if trigger.from_state.entity_id == switch_1 %} {{ switch_3 }} {% elif trigger.from_state.entity_id == switch_2 %} {{ switch_3 }} {% else %} {{ switch_2 }} {% endif %}"

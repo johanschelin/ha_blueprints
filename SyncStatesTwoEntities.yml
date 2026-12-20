@@ -1,0 +1,43 @@
+blueprint:
+  name: Synchronize Two States
+  description:
+    Bind two entities together to act in unison (selected entites must
+    all support the same state values)
+  domain: automation
+  input:
+    entity_1:
+      name: First entity
+      selector:
+        entity: {}
+    entity_2:
+      name: Second entity
+      selector:
+        entity: {}
+  source_url: https://github.com/johanschelin/ha_blueprints/blob/main/SyncStatesTwoEntities.yml
+mode: restart
+max_exceeded: silent
+variables:
+  entity_1: !input "entity_1"
+  entity_2: !input "entity_2"
+trigger:
+  - platform: state
+    entity_id: !input "entity_1"
+  - platform: state
+    entity_id: !input "entity_2"
+condition:
+  - condition: template
+    value_template: "{{ states(entity_1) != states(entity_2) }}"
+  - condition: template
+    value_template: "{{ states(entity_1) != 'unavailable' }}"
+  - condition: template
+    value_template: "{{ states(entity_2) != 'unavailable' }}"
+  - condition: template
+    value_template: "{{ states(entity_1) != 'unknown' }}"
+  - condition: template
+    value_template: "{{ states(entity_2) != 'unknown' }}"
+action:
+  - service: homeassistant.turn_{{ trigger.to_state.state }}
+    data:
+      entity_id:
+        "{% if trigger.from_state.entity_id == entity_1 %} {{ entity_2 }} {%
+        else %} {{ entity_1 }} {% endif %}"
